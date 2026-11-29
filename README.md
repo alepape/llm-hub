@@ -98,6 +98,7 @@ it isn't. Nothing is loaded while idle. No machine has to be dedicated.
 | Model ID | Host | Model | Context | TTL | Memory |
 |---|---|---|---|---|---|
 | `big` | m4pro | `unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M` | 65536 | 15 min | ~20 GB weights + KV |
+| `big36` | m4pro | `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF`, exact `Qwen_Qwen3.6-35B-A3B-Q6_K.gguf` | 32768 | 15 min | ~31 GB weights + KV |
 | `small` | mini-thunder (m2pro 16 GB) | `unsloth/Qwen3-8B-GGUF:Q4_K_M` | 32768 | 10 min | ~5 GB + ~2.5 GB KV |
 | `auto` | router | `big`, then `small` | — | — | — |
 
@@ -107,6 +108,11 @@ you want uniformity and don't care which one answers.
 
 Both configs use `-fa on -ctk q8_0 -ctv q8_0`, which roughly halves KV cache
 and buys context for free. Flash Attention is required for quantised V cache.
+
+`big36` is an opt-in Qwen3.6 alternative, not a replacement for `big` or `auto`.
+It uses one inference slot and 32k context to leave headroom on the 48 GB
+laptop. The default llama-swap group unloads the other model when switching.
+See [deployment and testing](OPERATIONS.md#trying-qwen36-q6_k-on-the-m4-pro).
 
 To add a model, add it to a `config/llama-swap/*.yaml` and a deployment to
 `config/router/config.yaml`. Keep model IDs distinct per host so the router can

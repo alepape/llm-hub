@@ -5,6 +5,7 @@
 #   ./scripts/smoke.sh            # model: auto
 #   ./scripts/smoke.sh big        # force the laptop
 #   ./scripts/smoke.sh small      # force the mini
+#   SMOKE_TIMEOUT=1800 ./scripts/smoke.sh big36  # Qwen3.6 Q6_K on the laptop
 set -euo pipefail
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -26,6 +27,7 @@ fi
 
 ROUTER="${ROUTER:-http://imac-thunder:4000}"
 MODEL="${1:-auto}"
+SMOKE_TIMEOUT="${SMOKE_TIMEOUT:-900}"
 PROMPT="${PROMPT:-Reply with exactly: ok}"
 
 echo "POST $ROUTER/v1/chat/completions  model=$MODEL"
@@ -44,7 +46,7 @@ print(json.dumps({
 }))
 ' "$MODEL" "$PROMPT")"
 
-resp="$(curl -sS --max-time 900 -X POST "$ROUTER/v1/chat/completions" \
+resp="$(curl -sS --max-time "$SMOKE_TIMEOUT" -X POST "$ROUTER/v1/chat/completions" \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $KEY" \
   -d "$payload")"

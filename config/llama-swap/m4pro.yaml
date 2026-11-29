@@ -8,8 +8,12 @@
 #   Qwen3.5-35B-A3B Q4_K_M  ~20 GB weights
 #   64k ctx, q8_0 KV        ~4-6 GB (A3B, hybrid MoE attention)
 #   compute buffers         ~2 GB
+#
+# Optional Qwen3.6 Q6_K: ~31 GB (28.8 GiB) weights. Start with 32k context
+# and one slot to leave memory headroom. The default swap group keeps only
+# one model loaded at a time; neither model is preloaded.
 
-healthCheckTimeout: 900    # 20 GB cold load, possibly a first-time download
+healthCheckTimeout: 1800   # allow a first-time ~31 GB download for Qwen3.6
 logLevel: info
 logToStdout: "proxy,http"
 startPort: 10001
@@ -37,6 +41,27 @@ models:
       - big
     capabilities:
       context: 65536
+      tools: true
+      in: [text]
+      out: [text]
+
+  qwen36-35b-q6:
+    name: "Qwen3.6 35B A3B Q6_K (m4pro)"
+    description: "Optional alternative. 32k context, one slot. Tool calling."
+    cmd: |
+      ${llama}
+      -hf bartowski/Qwen_Qwen3.6-35B-A3B-GGUF
+      -hff Qwen_Qwen3.6-35B-A3B-Q6_K.gguf
+      --jinja --no-mmproj
+      -ngl 99
+      -c 32768 -np 1
+      -fa on -ctk q8_0 -ctv q8_0
+      --host 127.0.0.1 --port ${PORT}
+    ttl: 900
+    aliases:
+      - big36
+    capabilities:
+      context: 32768
       tools: true
       in: [text]
       out: [text]

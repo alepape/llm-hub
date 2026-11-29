@@ -189,6 +189,57 @@ configuration or services.
 
 ---
 
+## Trying Qwen3.6 Q6_K on the M4 Pro
+
+This is an optional alternative: `big` and `auto` still use Qwen3.5.
+All model settings are tracked in Git; no laptop config edits are needed.
+
+On the **M4 Pro**, from its repo clone:
+
+```bash
+git pull
+launchctl kickstart -k "gui/$(id -u)/com.alepape.llmhub.llama-swap"
+```
+
+If running in the foreground instead of launchd, stop the existing process
+with Ctrl-C and run `./scripts/start-models.sh m4pro` again. Do not start a
+second instance.
+
+On the **iMac**, from its repo clone:
+
+```bash
+git pull
+launchctl kickstart -k "gui/$(id -u)/com.alepape.llmhub.router"
+SMOKE_TIMEOUT=1800 ./scripts/smoke.sh big36
+```
+
+Select model `big36` in a router client (add it to the client's model list
+if it maintains a fixed list). Direct laptop clients can use
+`qwen36-35b-q6` at `http://127.0.0.1:8080/v1`; the existing local client
+setup script still defaults to Qwen3.5.
+
+The first request downloads exactly
+`bartowski/Qwen_Qwen3.6-35B-A3B-GGUF` /
+`Qwen_Qwen3.6-35B-A3B-Q6_K.gguf` (~31 GB), using the laptop's existing
+cache location. Allow enough disk space for this in addition to Qwen3.5.
+Download while online; a slow connection can exceed the 30-minute loading
+budget. Later requests use the cached file.
+
+This alternative uses **32k context, one slot, q8_0 KV, and no vision
+projector**. Only one laptop model is loaded at a time under the default
+llama-swap group. Actual memory use and inference still need verification on
+the laptop. An old llama.cpp build may need updating if it cannot load the
+Qwen3.6 GGUF; pulling this repo does not update llama.cpp.
+
+For model startup errors (including a failure hidden behind a healthy
+llama-swap `/health` endpoint), run on the laptop:
+
+```bash
+curl -N http://127.0.0.1:8080/logs/stream/qwen36-35b-q6
+```
+
+Switch back by requesting `big` (or `qwen35-35b` directly).
+
 ## Day-to-day operations
 
 ```bash
