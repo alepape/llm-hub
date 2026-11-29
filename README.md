@@ -99,6 +99,7 @@ it isn't. Nothing is loaded while idle. No machine has to be dedicated.
 |---|---|---|---|---|---|
 | `big` | m4pro | `unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M` | 65536 | 15 min | ~20 GB weights + KV |
 | `big36` | m4pro | `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF`, exact `Qwen_Qwen3.6-35B-A3B-Q6_K.gguf` | 32768 | 15 min | ~31 GB weights + KV |
+| `gemma4` | m4pro | `bartowski/google_gemma-4-31B-it-GGUF`, exact `google_gemma-4-31B-it-Q5_K_M.gguf` | 32768 | 15 min | ~22.6 GB weights + KV |
 | `small` | mini-thunder (m2pro 16 GB) | `unsloth/Qwen3-8B-GGUF:Q4_K_M` | 32768 | 10 min | ~5 GB + ~2.5 GB KV |
 | `auto` | router | `big`, then `small` | — | — | — |
 
@@ -113,6 +114,11 @@ and buys context for free. Flash Attention is required for quantised V cache.
 It uses one inference slot and 32k context to leave headroom on the 48 GB
 laptop. The default llama-swap group unloads the other model when switching.
 See [deployment and testing](OPERATIONS.md#trying-qwen36-q6_k-on-the-m4-pro).
+
+`gemma4` is another opt-in laptop alternative: Gemma 4 31B instruction-tuned,
+Q5_K_M, text-only, 32k context and one slot. It swaps with the Qwen models
+rather than keeping them resident together. See
+[deployment and testing](OPERATIONS.md#trying-gemma-4-31b-q5_k_m-on-the-m4-pro).
 
 To add a model, add it to a `config/llama-swap/*.yaml` and a deployment to
 `config/router/config.yaml`. Keep model IDs distinct per host so the router can

@@ -240,6 +240,49 @@ curl -N http://127.0.0.1:8080/logs/stream/qwen36-35b-q6
 
 Switch back by requesting `big` (or `qwen35-35b` directly).
 
+## Trying Gemma 4 31B Q5_K_M on the M4 Pro
+
+This is another opt-in alternative; `big`, `big36` and `auto` are unchanged.
+No manual config edits are required. From each host's repo clone:
+
+```bash
+# M4 Pro
+git pull
+launchctl kickstart -k "gui/$(id -u)/com.alepape.llmhub.llama-swap"
+```
+
+```bash
+# iMac
+git pull
+launchctl kickstart -k "gui/$(id -u)/com.alepape.llmhub.router"
+SMOKE_TIMEOUT=1800 ./scripts/smoke.sh gemma4
+```
+
+For a foreground service, stop the existing process and rerun the host's
+start script instead of using `launchctl`.
+
+Use router model `gemma4`, or direct local model `gemma4-31b-q5` at
+`http://127.0.0.1:8080/v1`. Add the model to a client's fixed model list
+if needed. First use downloads the exact
+`bartowski/google_gemma-4-31B-it-GGUF` /
+`google_gemma-4-31B-it-Q5_K_M.gguf` file (~22.6 GB) into the existing
+laptop cache. Allow that much additional free disk space.
+
+Configured for **32k context, one slot, q8_0 KV and text-only input**; the
+vision projector is not downloaded. The other laptop models unload when
+switching. Gemma 4 31B is dense, unlike Qwen's A3B MoE models, so generation
+speed can differ substantially. Loading, memory use and tool calls still
+need testing on the M4 Pro with a Gemma 4-capable llama.cpp build;
+`git pull` here does not update that binary.
+
+For startup errors, run on the laptop:
+
+```bash
+curl -N http://127.0.0.1:8080/logs/stream/gemma4-31b-q5
+```
+
+Switch back by requesting `big` or `big36`.
+
 ## Day-to-day operations
 
 ```bash
