@@ -32,7 +32,8 @@ class ModelConfigTests(unittest.TestCase):
             "Qwen_Qwen3.6-35B-A3B-Q6_K.gguf",
         )
         self.assertIn("--no-mmproj", args)
-        self.assertIn("big36", model["aliases"])
+        self.assertIn("qwen36", model["aliases"])
+        self.assertNotIn("big36", model["aliases"])
 
     def test_qwen36_context_and_concurrency(self):
         model = self.host["models"]["qwen36-35b-q6"]
@@ -43,7 +44,8 @@ class ModelConfigTests(unittest.TestCase):
         self.assertEqual(model["ttl"], 900)
 
     def test_qwen36_router_matches_host(self):
-        routes = [route for route in self.routes if route["model_name"] == "big36"]
+        self.assertNotIn("big36", [route["model_name"] for route in self.routes])
+        routes = [route for route in self.routes if route["model_name"] == "qwen36"]
         self.assertEqual(len(routes), 1)
         route = routes[0]
         self.assertEqual(route["litellm_params"]["model"], "openai/qwen36-35b-q6")
@@ -107,13 +109,13 @@ class ModelConfigTests(unittest.TestCase):
             ("--load-mode", "mmap"),
             ("--lazy-mode", "on"),
             ("-ot", "per_layer_token_embd=CPU"),
-            ("-c", "32768"),
+            ("-c", "65536"),
             ("-np", "1"),
             ("-ctk", "f16"),
             ("-ctv", "f16"),
         ):
             self.assertEqual(args[args.index(flag) + 1], value)
-        self.assertEqual(model["capabilities"]["context"], 32768)
+        self.assertEqual(model["capabilities"]["context"], 65536)
         self.assertEqual(model["capabilities"]["in"], ["text"])
         self.assertEqual(model["ttl"], 900)
         self.assertNotIn("--spec-type", args)
@@ -124,7 +126,7 @@ class ModelConfigTests(unittest.TestCase):
         route = routes[0]
         self.assertEqual(route["litellm_params"]["model"], "openai/qwen4-35b-q4")
         self.assertEqual(route["litellm_params"]["api_base"], "os.environ/M4PRO_BASE")
-        self.assertEqual(route["model_info"]["max_input_tokens"], 32768)
+        self.assertEqual(route["model_info"]["max_input_tokens"], 65536)
         self.assertGreaterEqual(
             route["litellm_params"]["timeout"], self.host["healthCheckTimeout"]
         )

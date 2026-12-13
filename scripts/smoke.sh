@@ -5,7 +5,7 @@
 #   ./scripts/smoke.sh            # model: auto
 #   ./scripts/smoke.sh big        # force the laptop
 #   ./scripts/smoke.sh small      # force the mini
-#   SMOKE_TIMEOUT=1800 ./scripts/smoke.sh big36  # Qwen3.6 Q6_K on the laptop
+#   SMOKE_TIMEOUT=1800 ./scripts/smoke.sh qwen36 # Qwen3.6 Q6_K on the laptop
 #   SMOKE_TIMEOUT=1800 ./scripts/smoke.sh gemma4 # Gemma 4 Q5_K_M on the laptop
 #   SMOKE_TIMEOUT=1800 ./scripts/smoke.sh qwen4  # Qwen4 UD-Q4_K_XL on the laptop
 set -euo pipefail

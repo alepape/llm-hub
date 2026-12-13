@@ -210,10 +210,10 @@ On the **iMac**, from its repo clone:
 ```bash
 git pull
 launchctl kickstart -k "gui/$(id -u)/com.alepape.llmhub.router"
-SMOKE_TIMEOUT=1800 ./scripts/smoke.sh big36
+SMOKE_TIMEOUT=1800 ./scripts/smoke.sh qwen36
 ```
 
-Select model `big36` in a router client (add it to the client's model list
+Select model `qwen36` in a router client (renamed from `big36`; update the client's model list
 if it maintains a fixed list). Direct laptop clients can use
 `qwen36-35b-q6` at `http://127.0.0.1:8080/v1`; the existing local client
 setup script still defaults to Qwen3.5.
@@ -242,7 +242,7 @@ Switch back by requesting `big` (or `qwen35-35b` directly).
 
 ## Trying Gemma 4 31B Q5_K_M on the M4 Pro
 
-This is another opt-in alternative; `big`, `big36` and `auto` are unchanged.
+This is another opt-in alternative; `big`, `qwen36` and `auto` are unchanged.
 No manual config edits are required. From each host's repo clone:
 
 ```bash
@@ -281,12 +281,12 @@ For startup errors, run on the laptop:
 curl -N http://127.0.0.1:8080/logs/stream/gemma4-31b-q5
 ```
 
-Switch back by requesting `big` or `big36`.
+Switch back by requesting `big` or `qwen36`.
 
 ## Trying Qwen4 on the M4 Pro
 
 `qwen4` adds **Qwen4-35B-A3B UD-Q4_K_XL** without changing `big`,
-`big36`, `gemma4`, or `auto`. Model settings ship through Git, but Qwen4
+`qwen36`, `gemma4`, or `auto`. Model settings ship through Git, but Qwen4
 also requires a recent llama.cpp binary with Qwen4 support and Metal
 support for SSD-backed n-gram embeddings. An older binary can serve
 `/health` through llama-swap yet fail when this model is requested.
@@ -349,7 +349,7 @@ This route uses `--load-mode mmap --lazy-mode on` and
 `-ot per_layer_token_embd=CPU` per the upstream guide, so the ~11.5 GB
 engram table is read from SSD on demand. The remaining model weights are
 ~24.7 GB, **not total process memory**: KV, runtime buffers and mapped pages
-also consume unified memory. Start with **32k context, one slot and f16 KV**;
+also consume unified memory. Configured for **64k context, one slot and f16 KV**;
 the model's advertised 1M context is not configured here. Keep the cache on
 a fast SSD. Other laptop models unload when switching.
 

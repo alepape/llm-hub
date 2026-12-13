@@ -62,7 +62,7 @@ models:
       --host 127.0.0.1 --port ${PORT}
     ttl: 900
     aliases:
-      - big36
+      - qwen36
     capabilities:
       context: 32768
       tools: true
@@ -92,7 +92,7 @@ models:
 
   qwen4-35b-q4:
     name: "Qwen4 35B A3B UD-Q4_K_XL (m4pro)"
-    description: "Optional Qwen4. 32k context, one slot. SSD-backed engram. Text and tools."
+    description: "Optional Qwen4. 64k context, one slot. SSD-backed engram. Text and tools."
     cmd: |
       ${llama}
       -hf unsloth/Qwen4-35B-A3B-GGUF
@@ -101,7 +101,7 @@ models:
       --load-mode mmap --lazy-mode on
       -ot per_layer_token_embd=CPU
       -ngl 99
-      -c 32768 -np 1
+      -c 65536 -np 1
       -fa on -ctk f16 -ctv f16
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
       --host 127.0.0.1 --port ${PORT}
@@ -109,7 +109,7 @@ models:
     aliases:
       - qwen4
     capabilities:
-      context: 32768
+      context: 65536
       tools: true
       in: [text]
       out: [text]

@@ -98,9 +98,9 @@ it isn't. Nothing is loaded while idle. No machine has to be dedicated.
 | Model ID | Host | Model | Context | TTL | Memory |
 |---|---|---|---|---|---|
 | `big` | m4pro | `unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M` | 65536 | 15 min | ~20 GB weights + KV |
-| `big36` | m4pro | `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF`, exact `Qwen_Qwen3.6-35B-A3B-Q6_K.gguf` | 32768 | 15 min | ~31 GB weights + KV |
+| `qwen36` | m4pro | `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF`, exact `Qwen_Qwen3.6-35B-A3B-Q6_K.gguf` | 32768 | 15 min | ~31 GB weights + KV |
 | `gemma4` | m4pro | `bartowski/google_gemma-4-31B-it-GGUF`, exact `google_gemma-4-31B-it-Q5_K_M.gguf` | 32768 | 15 min | ~22.6 GB weights + KV |
-| `qwen4` | m4pro | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` (two shards) | 32768 | 15 min | ~36.2 GB download; ~24.7 GB weights excluding SSD-backed engram, plus KV/runtime |
+| `qwen4` | m4pro | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` (two shards) | 65536 | 15 min | ~36.2 GB download; ~24.7 GB weights excluding SSD-backed engram, plus KV/runtime |
 | `small` | mini-thunder (m2pro 16 GB) | `unsloth/Qwen3-8B-GGUF:Q4_K_M` | 32768 | 10 min | ~5 GB + ~2.5 GB KV |
 | `auto` | router | `big`, then `small` | — | — | — |
 
@@ -112,7 +112,7 @@ The existing Qwen3.x and Gemma routes use `-fa on -ctk q8_0 -ctv q8_0`,
 which reduces KV cache memory. Flash Attention is required for quantised V
 cache. The experimental Qwen4 route starts conservatively with f16 KV.
 
-`big36` is an opt-in Qwen3.6 alternative, not a replacement for `big` or `auto`.
+`qwen36` (renamed from `big36`) is an opt-in Qwen3.6 alternative, not a replacement for `big` or `auto`.
 It uses one inference slot and 32k context to leave headroom on the 48 GB
 laptop. The default llama-swap group unloads the other model when switching.
 See [deployment and testing](OPERATIONS.md#trying-qwen36-q6_k-on-the-m4-pro).
@@ -122,7 +122,7 @@ Q5_K_M, text-only, 32k context and one slot. It swaps with the Qwen models
 rather than keeping them resident together. See
 [deployment and testing](OPERATIONS.md#trying-gemma-4-31b-q5_k_m-on-the-m4-pro).
 
-`qwen4` is an opt-in Qwen4-35B-A3B alternative, text-only with 32k context
+`qwen4` is an opt-in Qwen4-35B-A3B alternative, text-only with 64k context
 and one slot. It requires a recent Qwen4-capable llama.cpp and keeps the
 large n-gram embedding table SSD-backed rather than uploading it to Metal.
 See [prerequisites and testing](OPERATIONS.md#trying-qwen4-on-the-m4-pro).
