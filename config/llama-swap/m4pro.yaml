@@ -13,8 +13,10 @@
 # and one slot to leave memory headroom. The default swap group keeps only
 # one model loaded at a time; no model is preloaded.
 # Optional Gemma 4 31B Q5_K_M: ~22.6 GB weights, 32k context, one slot.
+# Optional Qwen4 UD-Q4_K_XL: ~36.2 GB on disk, ~24.7 GB model weights
+# excluding the SSD-backed engram. Requires a recent Qwen4-capable llama.cpp.
 
-healthCheckTimeout: 1800   # allow a first-time ~31 GB download for Qwen3.6
+healthCheckTimeout: 1800   # allow large first-time model downloads
 logLevel: info
 logToStdout: "proxy,http"
 startPort: 10001
@@ -82,6 +84,30 @@ models:
     ttl: 900
     aliases:
       - gemma4
+    capabilities:
+      context: 32768
+      tools: true
+      in: [text]
+      out: [text]
+
+  qwen4-35b-q4:
+    name: "Qwen4 35B A3B UD-Q4_K_XL (m4pro)"
+    description: "Optional Qwen4. 32k context, one slot. SSD-backed engram. Text and tools."
+    cmd: |
+      ${llama}
+      -hf unsloth/Qwen4-35B-A3B-GGUF
+      -hff UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+      --jinja --no-mmproj
+      --load-mode mmap --lazy-mode on
+      -ot per_layer_token_embd=CPU
+      -ngl 99
+      -c 32768 -np 1
+      -fa on -ctk f16 -ctv f16
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
+      --host 127.0.0.1 --port ${PORT}
+    ttl: 900
+    aliases:
+      - qwen4
     capabilities:
       context: 32768
       tools: true

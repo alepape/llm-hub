@@ -4,6 +4,7 @@
 #   big   -> the 35B on the laptop (fails loudly if the laptop is away)
 #   big36 -> optional Qwen3.6 35B Q6_K on the laptop (no fallback)
 #   gemma4 -> optional Gemma 4 31B Q5_K_M on the laptop (no fallback)
+#   qwen4 -> optional Qwen4 35B UD-Q4_K_XL on the laptop (no fallback)
 #   small -> the 8B on the mini (always on)
 #   auto  -> big first, small as fallback (order 1 -> 2)
 #
@@ -45,6 +46,19 @@ model_list:
       api_base: os.environ/M4PRO_BASE
       api_key: os.environ/LOCAL_KEY
       timeout: 1800         # first request may download ~22.6 GB
+      stream_timeout: 1800
+    model_info:
+      max_input_tokens: 32768
+      supports_function_calling: true
+      mode: chat
+
+  # ------------------------------------------ qwen4 (35B 4-bit alternative)
+  - model_name: qwen4
+    litellm_params:
+      model: openai/qwen4-35b-q4
+      api_base: os.environ/M4PRO_BASE
+      api_key: os.environ/LOCAL_KEY
+      timeout: 1800         # first request downloads both shards (~36.2 GB)
       stream_timeout: 1800
     model_info:
       max_input_tokens: 32768

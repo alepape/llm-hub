@@ -283,6 +283,98 @@ curl -N http://127.0.0.1:8080/logs/stream/gemma4-31b-q5
 
 Switch back by requesting `big` or `big36`.
 
+## Trying Qwen4 on the M4 Pro
+
+`qwen4` adds **Qwen4-35B-A3B UD-Q4_K_XL** without changing `big`,
+`big36`, `gemma4`, or `auto`. Model settings ship through Git, but Qwen4
+also requires a recent llama.cpp binary with Qwen4 support and Metal
+support for SSD-backed n-gram embeddings. An older binary can serve
+`/health` through llama-swap yet fail when this model is requested.
+
+On the **M4 Pro**, from this repo:
+
+```bash
+git pull
+"$HOME/DEV/gits/llama.cpp/build/bin/llama-server" --version
+```
+
+If that binary predates Qwen4 support (released December 2026), update it
+before requesting the model. For the existing source build, with no active
+inference, stop the llama-swap agent first:
+
+```bash
+launchctl bootout "gui/$(id -u)/com.alepape.llmhub.llama-swap"
+git -C "$HOME/DEV/gits/llama.cpp" pull --ff-only
+cmake -S "$HOME/DEV/gits/llama.cpp" -B "$HOME/DEV/gits/llama.cpp/build" -DGGML_METAL=ON
+cmake --build "$HOME/DEV/gits/llama.cpp/build" --config Release -j --target llama-server
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.alepape.llmhub.llama-swap.plist"
+```
+
+Run each command only after the previous succeeds. If the build fails,
+do not replace or discard local llama.cpp work; inspect the error before
+proceeding. This repository does not automatically upgrade that separate
+checkout. If using a host-local `LLAMA_SERVER_BIN` override, update that
+binary instead. Rebuilding can require reapproving macOS disk/network
+permissions for the executable.
+
+If the binary is already compatible, just restart the installed agent:
+
+```bash
+launchctl kickstart -k "gui/$(id -u)/com.alepape.llmhub.llama-swap"
+```
+
+For a foreground service, stop and rerun `./scripts/start-models.sh m4pro`
+instead. Do not start a duplicate service.
+
+On the **iMac**, from its repo:
+
+```bash
+git pull
+launchctl kickstart -k "gui/$(id -u)/com.alepape.llmhub.router"
+SMOKE_TIMEOUT=1800 ./scripts/smoke.sh qwen4
+```
+
+Request router model `qwen4`, or direct local model `qwen4-35b-q4` at
+`http://127.0.0.1:8080/v1`. Clients with fixed catalogues need the model
+added to their list; existing client defaults are unchanged.
+
+The first request downloads **both GGUF shards (~36.2 GB total)** from
+`unsloth/Qwen4-35B-A3B-GGUF`, starting at
+`UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf`.
+llama.cpp fetches the second shard automatically. Allow additional disk space
+alongside the existing models. A slow download can exceed the 30-minute
+loading budget.
+
+This route uses `--load-mode mmap --lazy-mode on` and
+`-ot per_layer_token_embd=CPU` per the upstream guide, so the ~11.5 GB
+engram table is read from SSD on demand. The remaining model weights are
+~24.7 GB, **not total process memory**: KV, runtime buffers and mapped pages
+also consume unified memory. Start with **32k context, one slot and f16 KV**;
+the model's advertised 1M context is not configured here. Keep the cache on
+a fast SSD. Other laptop models unload when switching.
+
+Thinking is enabled by the model's default, with upstream thinking-mode
+sampling (`temperature=1`, `top_p=0.95`, `top_k=20`, `min_p=0`).
+For quick non-thinking responses, send
+`chat_template_kwargs: {"enable_thinking": false}` with `temperature=0.7`,
+`top_p=0.8`, and `presence_penalty=1.5`. The smoke script disables thinking
+for its short check. MTP speculative decoding and vision are not enabled
+in this initial configuration.
+
+For model startup errors, run on the laptop:
+
+```bash
+curl -N http://127.0.0.1:8080/logs/stream/qwen4-35b-q4
+```
+
+Config validation is not proof of Qwen4 binary compatibility, memory fit,
+tool calling or inference. These still need testing on the M4 Pro.
+
+Sources checked December 13, 2026:
+[official model card](https://huggingface.co/Qwen/Qwen4-35B-A3B),
+[GGUF files](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-Q4_K_XL),
+[llama.cpp/offload guide](https://unsloth.ai/docs/models/qwen4).
+
 ## Day-to-day operations
 
 ```bash

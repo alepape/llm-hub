@@ -87,6 +87,48 @@ class ModelConfigTests(unittest.TestCase):
             route["litellm_params"]["timeout"], self.host["healthCheckTimeout"]
         )
 
+    def test_qwen4_download_selects_first_shard(self):
+        model = self.host["models"]["qwen4-35b-q4"]
+        args = shlex.split(model["cmd"])
+        self.assertEqual(
+            args[args.index("-hf") + 1], "unsloth/Qwen4-35B-A3B-GGUF"
+        )
+        self.assertEqual(
+            args[args.index("-hff") + 1],
+            "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        )
+        self.assertIn("--no-mmproj", args)
+        self.assertIn("qwen4", model["aliases"])
+
+    def test_qwen4_memory_and_context_settings(self):
+        model = self.host["models"]["qwen4-35b-q4"]
+        args = shlex.split(model["cmd"])
+        for flag, value in (
+            ("--load-mode", "mmap"),
+            ("--lazy-mode", "on"),
+            ("-ot", "per_layer_token_embd=CPU"),
+            ("-c", "32768"),
+            ("-np", "1"),
+            ("-ctk", "f16"),
+            ("-ctv", "f16"),
+        ):
+            self.assertEqual(args[args.index(flag) + 1], value)
+        self.assertEqual(model["capabilities"]["context"], 32768)
+        self.assertEqual(model["capabilities"]["in"], ["text"])
+        self.assertEqual(model["ttl"], 900)
+        self.assertNotIn("--spec-type", args)
+
+    def test_qwen4_router_matches_host(self):
+        routes = [route for route in self.routes if route["model_name"] == "qwen4"]
+        self.assertEqual(len(routes), 1)
+        route = routes[0]
+        self.assertEqual(route["litellm_params"]["model"], "openai/qwen4-35b-q4")
+        self.assertEqual(route["litellm_params"]["api_base"], "os.environ/M4PRO_BASE")
+        self.assertEqual(route["model_info"]["max_input_tokens"], 32768)
+        self.assertGreaterEqual(
+            route["litellm_params"]["timeout"], self.host["healthCheckTimeout"]
+        )
+
     def test_existing_routes_still_use_original_models(self):
         for route in self.routes:
             if route["model_name"] == "big":
