@@ -25,7 +25,7 @@ Set it to the clone path on whichever host you are on.
 |---|---|---|---|---|
 | `imac-thunder` | LiteLLM proxy | 4000 | `./scripts/start-router.sh` | `com.alepape.llmhub.router` |
 | `mini-thunder` | llama-swap (m2pro) | 8080 | `./scripts/start-models.sh m2pro` | `com.alepape.llmhub.llama-swap` |
-| `m4pro` | llama-swap (m4pro) | 8080 | `./scripts/start-models.sh m4pro` | `com.alepape.llmhub.llama-swap` |
+| `m4pro` | llama-swap (m4pro) | 8082 | `./scripts/start-models.sh m4pro` | `com.alepape.llmhub.llama-swap` |
 
 Run each command on its own host, from `$REPO`.
 
@@ -62,7 +62,7 @@ cooldown is sufficient.
 
 ```bash
 cd "$REPO"
-./scripts/start-models.sh m2pro      # binds 0.0.0.0:8080
+./scripts/start-models.sh m2pro      # binds 0.0.0.0:8080 (m4pro defaults to 8082) (m4pro defaults to 8082)
 ```
 
 Under launchd:
@@ -104,8 +104,8 @@ the ~60 s cooldown).
 Individual hosts:
 
 ```bash
-curl -s http://localhost:8080/health                 # on a model host
-curl -s http://localhost:8080/v1/models | python3 -m json.tool
+curl -s http://localhost:8080/health                 # on mini (use 8082 on m4pro)
+curl -s http://localhost:8080/v1/models | python3 -m json.tool   # mini (use 8082 on m4pro)
 curl -s -H "Authorization: Bearer $KEY" \
   http://localhost:4000/v1/models | python3 -m json.tool   # on the router
 ```
@@ -156,7 +156,7 @@ python3 scripts/setup-opencode-local.py
 ```
 
 This configures OpenCode **V2** globally with provider `m4pro-local`, model
-`qwen35-35b`, and endpoint `http://127.0.0.1:8080/v1`. No router, SSH, home
+`qwen35-35b`, and endpoint `http://127.0.0.1:8082/v1`. No router, SSH, home
 network, or LiteLLM key is involved. `sk-local` is a placeholder for the
 default unauthenticated llama-swap configuration, not a secret. If you add
 `apiKeys` to llama-swap, update this provider's key locally too.
@@ -215,7 +215,7 @@ SMOKE_TIMEOUT=1800 ./scripts/smoke.sh qwen36
 
 Select model `qwen36` in a router client (renamed from `big36`; update the client's model list
 if it maintains a fixed list). Direct laptop clients can use
-`qwen36-35b-q6` at `http://127.0.0.1:8080/v1`; the existing local client
+`qwen36-35b-q6` at `http://127.0.0.1:8082/v1`; the existing local client
 setup script still defaults to Qwen3.5.
 
 The first request downloads exactly
@@ -235,7 +235,7 @@ For model startup errors (including a failure hidden behind a healthy
 llama-swap `/health` endpoint), run on the laptop:
 
 ```bash
-curl -N http://127.0.0.1:8080/logs/stream/qwen36-35b-q6
+curl -N http://127.0.0.1:8082/logs/stream/qwen36-35b-q6
 ```
 
 Switch back by requesting `big` (or `qwen35-35b` directly).
@@ -262,7 +262,7 @@ For a foreground service, stop the existing process and rerun the host's
 start script instead of using `launchctl`.
 
 Use router model `gemma4`, or direct local model `gemma4-31b-q5` at
-`http://127.0.0.1:8080/v1`. Add the model to a client's fixed model list
+`http://127.0.0.1:8082/v1`. Add the model to a client's fixed model list
 if needed. First use downloads the exact
 `bartowski/google_gemma-4-31B-it-GGUF` /
 `google_gemma-4-31B-it-Q5_K_M.gguf` file (~22.6 GB) into the existing
@@ -278,7 +278,7 @@ need testing on the M4 Pro with a Gemma 4-capable llama.cpp build;
 For startup errors, run on the laptop:
 
 ```bash
-curl -N http://127.0.0.1:8080/logs/stream/gemma4-31b-q5
+curl -N http://127.0.0.1:8082/logs/stream/gemma4-31b-q5
 ```
 
 Switch back by requesting `big` or `qwen36`.
@@ -335,7 +335,7 @@ SMOKE_TIMEOUT=1800 ./scripts/smoke.sh qwen4
 ```
 
 Request router model `qwen4`, or direct local model `qwen4-35b-q4` at
-`http://127.0.0.1:8080/v1`. Clients with fixed catalogues need the model
+`http://127.0.0.1:8082/v1`. Clients with fixed catalogues need the model
 added to their list; existing client defaults are unchanged.
 
 The first request downloads **both GGUF shards (~36.2 GB total)** from
@@ -364,7 +364,7 @@ in this initial configuration.
 For model startup errors, run on the laptop:
 
 ```bash
-curl -N http://127.0.0.1:8080/logs/stream/qwen4-35b-q4
+curl -N http://127.0.0.1:8082/logs/stream/qwen4-35b-q4
 ```
 
 Config validation is not proof of Qwen4 binary compatibility, memory fit,
@@ -407,7 +407,7 @@ tail -f ~/Library/Logs/llm-hub-com.alepape.llmhub.llama-swap.log
 | Router returns 400 "context too long" | prompt exceeds the host's context | use `big` (64k); pre-call checks filter deployments whose `max_input_tokens` is too small |
 | `llama-swap` starts, model fails | `LLAMA_SERVER_BIN` wrong | `echo $LLAMA_SERVER_BIN; $LLAMA_SERVER_BIN --version` |
 | Model reloads on every request | request never reaches the model (proxy error) or `ttl` is tiny | check `http://host:8080/logs` |
-| Port 8080 already in use | leftover `llama-server` from an old tmux session | `pgrep -fl llama-server`, kill it |
+| Model host port already in use | leftover `llama-server` / other service on 8080 or 8082 | `lsof -nP -iTCP:8080 -iTCP:8082 -sTCP:LISTEN`, stop the offender |
 | `launchctl kickstart` says "Could not find service" | the launchd agent is not installed on this node | run `./scripts/install-launchd.sh router` (or `models <role>`) once, then kickstart again |
 | `launchctl bootstrap` says "Input/output error" (5) | the job is already loaded; launchd reports this instead of "already loaded" | `launchctl list \| grep llmhub`; restart with `kickstart -k`, do not bootstrap again |
 | Node is down after re-running `install-launchd.sh` | the old job had not finished unloading, so the immediate bootstrap failed and the script stopped | update the repo, then re-run `install-launchd.sh`; the current version waits for the unload and retries the bootstrap |
@@ -484,7 +484,7 @@ that file wherever a client asks for an API key.
 `config/router/router.env`:
 
 ```bash
-M4PRO_BASE=http://FM7XXRXT4V.local:8080/v1
+M4PRO_BASE=http://FM7XXRXT4V.local:8082/v1
 M2PRO_BASE=http://mini-thunder:8080/v1
 LOCAL_KEY=sk-local
 ```
@@ -500,7 +500,7 @@ Autostart:
 ```bash
 cd "$REPO"
 ./scripts/install-llama-swap.sh      # brew tap mostlygeek/llama-swap; brew install
-./scripts/start-models.sh m2pro      # binds 0.0.0.0:8080
+./scripts/start-models.sh m2pro      # binds 0.0.0.0:8080 (m4pro defaults to 8082) (m4pro defaults to 8082)
 ```
 
 ### Model storage
@@ -524,7 +524,7 @@ Autostart:
 ./scripts/install-launchd.sh models m2pro
 ```
 
-Note: `llama-swap` binds `0.0.0.0:8080` so the iMac can reach it. It is
+Note: `llama-swap` binds `0.0.0.0:8080` (mini) / `0.0.0.0:8082` (m4pro) so the iMac can reach it. It is
 default-allow on your LAN. If that bothers you, add `apiKeys:` to
 `config/llama-swap/m2pro.yaml` and set the same key in `LOCAL_KEY`.
 

@@ -6,7 +6,7 @@
       "name": "M4 Pro (localhost, no router)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:8080/v1",
+        "baseURL": "http://127.0.0.1:8082/v1",
         "apiKey": "sk-local",
         "headerTimeout": 900000
       },

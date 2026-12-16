@@ -66,7 +66,7 @@ def setup(home, config_dir):
             stream.write('\n')
         path.chmod(0o600)
         print(f'Updated: {path}')
-    print('Default: m4pro-local/qwen35-35b -> http://127.0.0.1:8080/v1')
+    print('Default: m4pro-local/qwen35-35b -> http://127.0.0.1:8082/v1')
     print('Existing providers and MCPs preserved. Project model overrides still take precedence.')
     print('Start models separately: ./scripts/start-models.sh m4pro')
     print('In OpenCode: /reload, then /models for an existing session. New sessions use the default.')

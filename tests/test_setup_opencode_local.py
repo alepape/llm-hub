@@ -62,7 +62,7 @@ class SetupLocalTests(unittest.TestCase):
             result = json.loads((config / 'opencode.json').read_text())
             self.assertEqual(
                 result['providers']['m4pro-local']['settings']['baseURL'],
-                'http://127.0.0.1:8080/v1',
+                'http://127.0.0.1:8082/v1',
             )
 
 

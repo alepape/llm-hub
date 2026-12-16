@@ -24,7 +24,7 @@ else
   echo "warning: $ENV_FILE not found, using defaults" >&2
 fi
 
-: "${M4PRO_BASE:=http://FM7XXRXT4V.local:8080/v1}"
+: "${M4PRO_BASE:=http://FM7XXRXT4V.local:8082/v1}"
 : "${M2PRO_BASE:=http://mini-thunder:8080/v1}"
 : "${LOCAL_KEY:=sk-local}"
 export M4PRO_BASE M2PRO_BASE LOCAL_KEY

@@ -16,7 +16,7 @@ opencode / MCP clients
         ▼                          ▼
 ┌────────────────────┐   ┌────────────────────┐
 │ m4pro (laptop)     │   │ mini-thunder       │
-│ llama-swap :8080   │   │ llama-swap :8080   │
+│ llama-swap :8082   │   │ llama-swap :8080   │
 │ Qwen3.5-35B, 64k   │   │ Qwen3-8B, 32k      │
 │ loads on demand    │   │ loads on demand    │
 └────────────────────┘   └────────────────────┘
@@ -66,7 +66,7 @@ it isn't. Nothing is loaded while idle. No machine has to be dedicated.
 |---|---|---|
 | `imac-thunder` | router only (LiteLLM :4000) | `imac-thunder` → 192.168.2.2 (TB), 192.168.1.37 (LAN) |
 | `mini-thunder` (m2pro, 16 GB) | model host :8080 | `mini-thunder` → 192.168.2.1 (TB), 192.168.1.26 (LAN) |
-| `m4pro` (laptop, 48 GB) | model host :8080 | Wi-Fi; Bonjour name `FM7XXRXT4V.local` |
+| `m4pro` (laptop, 48 GB) | model host :8082 | Wi-Fi; Bonjour name `FM7XXRXT4V.local` |
 
 ### Networking notes
 
@@ -146,7 +146,7 @@ tell them apart.
   would be accepted unauthenticated, so the installer generates one into
   `router.env` and clients send it. `config/router/router.env` is gitignored;
   no secret is in this repo.
-- llama-swap binds `0.0.0.0:8080` and is default-allow on the LAN. Add
+- llama-swap binds `0.0.0.0:8080` (mini) / `0.0.0.0:8082` (m4pro) and is default-allow on the LAN. Add
   `apiKeys:` to a host config if that is not acceptable to you; set the same
   value as `LOCAL_KEY` in `router.env`.
 

@@ -5,7 +5,7 @@
 #   ./scripts/start-models.sh m4pro      # laptop
 #
 # Env:
-#   LISTEN            default 0.0.0.0:8080
+#   LISTEN            default 0.0.0.0:8082 (m4pro) / 0.0.0.0:8080 (m2pro)
 #   LLAMA_SERVER_BIN  default $HOME/DEV/gits/llama.cpp/build/bin/llama-server
 #   LLAMA_CACHE       m2pro: /Volumes/Fast Data/LLM/llama.cpp
 #                     m4pro: llama.cpp's platform default
@@ -79,7 +79,13 @@ echo "role:   $ROLE"
 echo "config: $CONFIG"
 echo "llama:  $LLAMA_SERVER_BIN"
 echo "cache:  ${LLAMA_CACHE:-llama.cpp platform default}"
-echo "listen: ${LISTEN:-0.0.0.0:8080}"
+DEFAULT_LISTEN="0.0.0.0:8080"
+if [ "$ROLE" = "m4pro" ]; then
+  DEFAULT_LISTEN="0.0.0.0:8082"
+fi
+LISTEN="${LISTEN:-$DEFAULT_LISTEN}"
+
+echo "listen: $LISTEN"
 echo
 
-exec llama-swap --config "$CONFIG" --listen "${LISTEN:-0.0.0.0:8080}"
+exec llama-swap --config "$CONFIG" --listen "$LISTEN"
