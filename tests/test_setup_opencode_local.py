@@ -60,10 +60,21 @@ class SetupLocalTests(unittest.TestCase):
             config = home / 'custom-config/opencode'
             setup_local.setup(home, config)
             result = json.loads((config / 'opencode.json').read_text())
+            self.assertEqual(result['model'], 'llm-hub/auto')
             self.assertEqual(
                 result['providers']['m4pro-local']['settings']['baseURL'],
                 'http://127.0.0.1:8082/v1',
             )
+            self.assertEqual(
+                result['providers']['llm-hub']['settings']['baseURL'],
+                'http://imac-thunder:4000/v1',
+            )
+            # all 4 local models present
+            for m in ['qwen35-35b','qwen36-35b-q6','gemma4-31b-q5','qwen4-35b-q4']:
+                self.assertIn(m, result['providers']['m4pro-local']['models'])
+            # all 4 home/router models present (+ auto/small)
+            for m in ['auto','big','small','qwen36','gemma4','qwen4']:
+                self.assertIn(m, result['providers']['llm-hub']['models'])
 
 
 if __name__ == '__main__':
