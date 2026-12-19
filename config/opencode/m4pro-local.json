@@ -15,7 +15,7 @@
       },
       "models": {
         "auto": {
-          "name": "Auto (big -> small fallback, home)",
+          "name": "Auto (qwen4 -> small fallback, home)",
           "capabilities": {
             "tools": true,
             "input": [
@@ -26,11 +26,11 @@
             ]
           },
           "limit": {
-            "context": 65536,
+            "context": 131072,
             "output": 8192
           }
         },
-        "big": {
+        "qwen35": {
           "name": "Qwen3.5 35B (m4pro via router, home)",
           "capabilities": {
             "tools": true,

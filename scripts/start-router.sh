@@ -39,7 +39,7 @@ if [ -z "${LITELLM_MASTER_KEY:-}" ]; then
 fi
 export LITELLM_MASTER_KEY
 
-echo "big   -> $M4PRO_BASE"
+echo "qwen35 -> $M4PRO_BASE"
 echo "small -> $M2PRO_BASE"
 echo "listen: 0.0.0.0:${ROUTER_PORT:-4000}"
 echo "client key: ${LITELLM_MASTER_KEY:0:8}..."

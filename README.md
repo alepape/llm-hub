@@ -47,8 +47,8 @@ it isn't. Nothing is loaded while idle. No machine has to be dedicated.
 
 ## How it works
 
-1. A client calls `/v1/chat/completions` with `auto`, `big`, or `small`.
-2. `auto` is a LiteLLM deployment with `order: 1` (m4pro, 35B) and
+1. A client calls `/v1/chat/completions` with `auto`, `qwen35`, or `small`.
+2. `auto` is a LiteLLM deployment with `order: 1` (m4pro, Qwen4) and
    `order: 2` (mini, 8B). A connection failure on the first is escalated to the
    second instead of failing the request.
 3. Each host's `llama-swap` starts the requested model on first use and unloads
@@ -97,12 +97,12 @@ it isn't. Nothing is loaded while idle. No machine has to be dedicated.
 
 | Model ID | Host | Model | Context | TTL | Memory |
 |---|---|---|---|---|---|
-| `big` | m4pro | `unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M` | 65536 | 15 min | ~20 GB weights + KV |
+| `qwen35` | m4pro | `unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M` | 65536 | 15 min | ~20 GB weights + KV |
 | `qwen36` | m4pro | `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF`, exact `Qwen_Qwen3.6-35B-A3B-Q6_K.gguf` | 32768 | 15 min | ~31 GB weights + KV |
 | `gemma4` | m4pro | `bartowski/google_gemma-4-31B-it-GGUF`, exact `google_gemma-4-31B-it-Q5_K_M.gguf` | 32768 | 15 min | ~22.6 GB weights + KV |
 | `qwen4` | m4pro | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` (two shards) | 131072 | 15 min | ~36.2 GB download; ~24.7 GB weights excluding SSD-backed engram, plus KV/runtime |
 | `small` | mini-thunder (m2pro 16 GB) | `unsloth/Qwen3-8B-GGUF:Q4_K_M` | 32768 | 10 min | ~5 GB + ~2.5 GB KV |
-| `auto` | router | `big`, then `small` | — | — | — |
+| `auto` | router | `qwen4`, then `small` | — | — | — |
 
 The mini cannot hold the 35B: ~10–12 GB of usable VRAM versus ~20 GB of
 weights. Do not try to make the model identical across hosts — use `auto` if
@@ -112,7 +112,7 @@ The existing Qwen3.x and Gemma routes use `-fa on -ctk q8_0 -ctv q8_0`,
 which reduces KV cache memory. Flash Attention is required for quantised V
 cache. The experimental Qwen4 route starts conservatively with f16 KV.
 
-`qwen36` (renamed from `big36`) is an opt-in Qwen3.6 alternative, not a replacement for `big` or `auto`.
+`qwen36` (renamed from `big36`) is an opt-in Qwen3.6 alternative, not a replacement for `qwen35` or `auto`.
 It uses one inference slot and 32k context to leave headroom on the 48 GB
 laptop. The default llama-swap group unloads the other model when switching.
 See [deployment and testing](OPERATIONS.md#trying-qwen36-q6_k-on-the-m4-pro).
@@ -153,7 +153,7 @@ tell them apart.
 ## Repository layout
 
 ```
-config/router/config.yaml          LiteLLM model routes (big / small / auto)
+config/router/config.yaml          LiteLLM model routes (qwen35 / qwen4 / small / auto)
 config/router/router.env.example   copy to router.env and edit hostnames
 config/llama-swap/m2pro.yaml       mini-thunder model host
 config/llama-swap/m4pro.yaml       m4pro model host
@@ -177,7 +177,7 @@ Tested locally before publishing (llama-swap v269, LiteLLM 1.106.6):
 
 - Both llama-swap configs parse and serve `/health`, `/v1/models` (correct model
   id, alias, 32k/64k/128k context, tool-calling capability) and `/running`.
-- LiteLLM loads the router config and lists `big`, `small`, `auto`.
+- LiteLLM loads the router config and lists `qwen35`, `small`, `auto`.
 - **Failover works:** with `order: 1` pointed at a dead port and `order: 2` at a
   stub server, a request to `auto` was served by the stub — the dead host did
   not fail the request.

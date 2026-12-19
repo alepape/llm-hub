@@ -106,7 +106,7 @@ def setup(home, config_dir):
         print(f'Updated: {path}')
     print('Default: llm-hub/auto -> http://imac-thunder:4000/v1 (home, via iMac router)')
     print('Local fallback: m4pro-local/* -> http://127.0.0.1:8082/v1 (on the road, direct llama-swap)')
-    print('Models: big/qwen36/gemma4/qwen4 (+ auto, small) at home; qwen35-35b/qwen36-35b-q6/gemma4-31b-q5/qwen4-35b-q4 locally.')
+    print('Models: qwen35/qwen36/gemma4/qwen4 (+ auto, small) at home; qwen35-35b/qwen36-35b-q6/gemma4-31b-q5/qwen4-35b-q4 locally.')
     print('Existing providers and MCPs preserved. Project model overrides still take precedence.')
     print('Start local models separately when offline: ./scripts/start-models.sh m4pro')
     print('In OpenCode: /reload, then /models. Pick llm-hub/* at home or m4pro-local/* on the road.')

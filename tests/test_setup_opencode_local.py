@@ -31,7 +31,7 @@ class SetupLocalTests(unittest.TestCase):
             inherited.write_text('{"model":"old/model"}')
             setup_local.setup(home, config)
             result = json.loads(path.read_text())
-            self.assertEqual(result['model'], 'm4pro-local/qwen35-35b')
+            self.assertEqual(result['model'], 'llm-hub/auto')
             self.assertEqual(result['mcp']['servers']['example']['url'], 'http://host/mcp')
             self.assertEqual(result['providers']['other']['settings']['apiKey'], '/* secret */')
             self.assertEqual(json.loads(inherited.read_text())['model'], result['model'])
@@ -73,7 +73,7 @@ class SetupLocalTests(unittest.TestCase):
             for m in ['qwen35-35b','qwen36-35b-q6','gemma4-31b-q5','qwen4-35b-q4']:
                 self.assertIn(m, result['providers']['m4pro-local']['models'])
             # all 4 home/router models present (+ auto/small)
-            for m in ['auto','big','small','qwen36','gemma4','qwen4']:
+            for m in ['auto','qwen35','small','qwen36','gemma4','qwen4']:
                 self.assertIn(m, result['providers']['llm-hub']['models'])
 
 

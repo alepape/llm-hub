@@ -3,7 +3,7 @@
 # model (and download it on first ever run).
 #
 #   ./scripts/smoke.sh            # model: auto
-#   ./scripts/smoke.sh big        # force the laptop
+#   ./scripts/smoke.sh qwen35   # force the laptop
 #   ./scripts/smoke.sh small      # force the mini
 #   SMOKE_TIMEOUT=1800 ./scripts/smoke.sh qwen36 # Qwen3.6 Q6_K on the laptop
 #   SMOKE_TIMEOUT=1800 ./scripts/smoke.sh gemma4 # Gemma 4 Q5_K_M on the laptop

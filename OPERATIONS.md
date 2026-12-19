@@ -136,13 +136,13 @@ opencode (example, adjust to your version) — substitute the generated key for
       "npm": "@ai-sdk/openai-compatible",
       "name": "llm-hub",
       "options": { "baseURL": "http://imac-thunder:4000/v1", "apiKey": "<LITELLM_MASTER_KEY>" },
-      "models": { "auto": {}, "big": {}, "small": {} }
+      "models": { "auto": {}, "qwen35": {}, "small": {} }
     }
   }
 }
 ```
 
-Naming advice: use `auto` for "just work", and `big` when quality matters — it
+Naming advice: use `auto` for "just work", and `qwen35` when you need Qwen3.5 specifically — it
 fails loudly if the laptop is away instead of silently answering with an 8B.
 Tool-calling quality differs a lot between the two.
 
@@ -191,7 +191,7 @@ configuration or services.
 
 ## Trying Qwen3.6 Q6_K on the M4 Pro
 
-This is an optional alternative: `big` and `auto` still use Qwen3.5.
+This is an optional alternative; `auto` now defaults to `qwen4`.
 All model settings are tracked in Git; no laptop config edits are needed.
 
 On the **M4 Pro**, from its repo clone:
@@ -238,11 +238,11 @@ llama-swap `/health` endpoint), run on the laptop:
 curl -N http://127.0.0.1:8082/logs/stream/qwen36-35b-q6
 ```
 
-Switch back by requesting `big` (or `qwen35-35b` directly).
+Switch back by requesting `qwen35` (or `qwen35-35b` directly).
 
 ## Trying Gemma 4 31B Q5_K_M on the M4 Pro
 
-This is another opt-in alternative; `big`, `qwen36` and `auto` are unchanged.
+This is another opt-in alternative; the other routes are unchanged.
 No manual config edits are required. From each host's repo clone:
 
 ```bash
@@ -281,12 +281,12 @@ For startup errors, run on the laptop:
 curl -N http://127.0.0.1:8082/logs/stream/gemma4-31b-q5
 ```
 
-Switch back by requesting `big` or `qwen36`.
+Switch back by requesting `qwen35` or `qwen36`.
 
 ## Trying Qwen4 on the M4 Pro
 
-`qwen4` adds **Qwen4-35B-A3B UD-Q4_K_XL** without changing `big`,
-`qwen36`, `gemma4`, or `auto`. Model settings ship through Git, but Qwen4
+`qwen4` adds **Qwen4-35B-A3B UD-Q4_K_XL** and is the primary behind
+`auto`; `qwen35`, `qwen36` and `gemma4` remain opt-in. Model settings ship through Git, but Qwen4
 also requires a recent llama.cpp binary with Qwen4 support and Metal
 support for SSD-backed n-gram embeddings. An older binary can serve
 `/health` through llama-swap yet fail when this model is requested.
@@ -405,7 +405,7 @@ tail -f ~/Library/Logs/llm-hub-com.alepape.llmhub.llama-swap.log
 | First request takes 30–60 s | model was unloaded (`ttl`) and is cold-loading | expected; raise `ttl` in the host config to keep it warm longer |
 | Requests hang for minutes, then fail | old router config, or a connected backend stalled while loading | pull and restart the router to activate its connect-timeout callback; check backend logs for read stalls |
 | `auto` always answers with the 8B | laptop unreachable, or still in cooldown | `./scripts/status.sh`; cooldown is 60 s for re-admission |
-| Router returns 400 "context too long" | prompt exceeds the host's context | use `big` (64k); pre-call checks filter deployments whose `max_input_tokens` is too small |
+| Router returns 400 "context too long" | prompt exceeds the host's context | use `qwen35` (64k) or `qwen4` (128k); pre-call checks filter deployments whose `max_input_tokens` is too small |
 | `llama-swap` starts, model fails | `LLAMA_SERVER_BIN` wrong | `echo $LLAMA_SERVER_BIN; $LLAMA_SERVER_BIN --version` |
 | Model reloads on every request | request never reaches the model (proxy error) or `ttl` is tiny | check `http://host:8080/logs` |
 | Model host port already in use | leftover `llama-server` / other service on 8080 or 8082 | `lsof -nP -iTCP:8080 -iTCP:8082 -sTCP:LISTEN`, stop the offender |

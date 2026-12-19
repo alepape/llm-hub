@@ -41,7 +41,7 @@ models:
       --host 127.0.0.1 --port ${PORT}
     ttl: 900
     aliases:
-      - big
+      - qwen35
     capabilities:
       context: 65536
       tools: true

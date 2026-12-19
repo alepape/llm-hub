@@ -1,20 +1,20 @@
 # LiteLLM proxy — single OpenAI-compatible entry point.
 #
 # Deployments are grouped by model_name:
-#   big   -> the 35B on the laptop (fails loudly if the laptop is away)
+#   qwen35  -> the 35B on the laptop (fails loudly if the laptop is away)
 #   qwen36 -> optional Qwen3.6 35B Q6_K on the laptop (no fallback)
 #   gemma4 -> optional Gemma 4 31B Q5_K_M on the laptop (no fallback)
 #   qwen4 -> optional Qwen4 35B UD-Q4_K_XL on the laptop (no fallback)
 #   small -> the 8B on the mini (always on)
-#   auto  -> big first, small as fallback (order 1 -> 2)
+#   auto  -> qwen4 first, small as fallback (order 1 -> 2)
 #
 # api_base values come from config/router/router.env so a renamed laptop is a
 # one-line change. Names can remain cached when the laptop is absent; the
 # deployment callback below limits HTTP connection establishment to 3 seconds.
 
 model_list:
-  # ---------------------------------------------------------------- big (35B)
-  - model_name: big
+  # ------------------------------------------------------------- qwen35 (35B)
+  - model_name: qwen35
     litellm_params:
       model: openai/qwen35-35b
       api_base: os.environ/M4PRO_BASE
@@ -78,17 +78,17 @@ model_list:
       supports_function_calling: true
       mode: chat
 
-  # ------------------------------------------------------- auto (big -> small)
+  # ------------------------------------------------------ auto (qwen4 -> small)
   - model_name: auto
     litellm_params:
-      model: openai/qwen35-35b
+      model: openai/qwen4-35b-q4
       api_base: os.environ/M4PRO_BASE
       api_key: os.environ/LOCAL_KEY
-      timeout: 900
-      stream_timeout: 900
+      timeout: 1800         # cold load of a 36 GB model (engram on SSD)
+      stream_timeout: 1800
       order: 1
     model_info:
-      max_input_tokens: 65536
+      max_input_tokens: 131072
       supports_function_calling: true
       mode: chat
 

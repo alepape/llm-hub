@@ -133,13 +133,14 @@ class ModelConfigTests(unittest.TestCase):
 
     def test_existing_routes_still_use_original_models(self):
         for route in self.routes:
-            if route["model_name"] == "big":
+            if route["model_name"] == "qwen35":
                 self.assertEqual(route["litellm_params"]["model"], "openai/qwen35-35b")
             elif route["model_name"] == "auto":
                 self.assertIn(
                     route["litellm_params"]["model"],
-                    ("openai/qwen35-35b", "openai/qwen3-8b"),
+                    ("openai/qwen4-35b-q4", "openai/qwen3-8b"),
                 )
+        self.assertNotIn("big", [route["model_name"] for route in self.routes])
         # No custom grouping that could keep multiple laptop models resident.
         self.assertNotIn("groups", self.host)
         self.assertNotIn("profiles", self.host)
