@@ -109,13 +109,13 @@ class ModelConfigTests(unittest.TestCase):
             ("--load-mode", "mmap"),
             ("--lazy-mode", "on"),
             ("-ot", "per_layer_token_embd=CPU"),
-            ("-c", "65536"),
+            ("-c", "131072"),
             ("-np", "1"),
             ("-ctk", "f16"),
             ("-ctv", "f16"),
         ):
             self.assertEqual(args[args.index(flag) + 1], value)
-        self.assertEqual(model["capabilities"]["context"], 65536)
+        self.assertEqual(model["capabilities"]["context"], 131072)
         self.assertEqual(model["capabilities"]["in"], ["text"])
         self.assertEqual(model["ttl"], 900)
         self.assertNotIn("--spec-type", args)
@@ -126,7 +126,7 @@ class ModelConfigTests(unittest.TestCase):
         route = routes[0]
         self.assertEqual(route["litellm_params"]["model"], "openai/qwen4-35b-q4")
         self.assertEqual(route["litellm_params"]["api_base"], "os.environ/M4PRO_BASE")
-        self.assertEqual(route["model_info"]["max_input_tokens"], 65536)
+        self.assertEqual(route["model_info"]["max_input_tokens"], 131072)
         self.assertGreaterEqual(
             route["litellm_params"]["timeout"], self.host["healthCheckTimeout"]
         )

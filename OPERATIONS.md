@@ -349,9 +349,10 @@ This route uses `--load-mode mmap --lazy-mode on` and
 `-ot per_layer_token_embd=CPU` per the upstream guide, so the ~11.5 GB
 engram table is read from SSD on demand. The remaining model weights are
 ~24.7 GB, **not total process memory**: KV, runtime buffers and mapped pages
-also consume unified memory. Configured for **64k context, one slot and f16 KV**;
-the model's advertised 1M context is not configured here. Keep the cache on
-a fast SSD. Other laptop models unload when switching.
+also consume unified memory. Configured for **128k context, one slot and f16 KV**
+(~3 GB of KV: only 10 of 40 layers use attention with 2 KV heads, so the cache
+costs roughly 23 KB/token); the model's advertised 1M context is not configured
+here. Keep the cache on a fast SSD. Other laptop models unload when switching.
 
 Thinking is enabled by the model's default, with upstream thinking-mode
 sampling (`temperature=1`, `top_p=0.95`, `top_k=20`, `min_p=0`).

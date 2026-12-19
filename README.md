@@ -100,7 +100,7 @@ it isn't. Nothing is loaded while idle. No machine has to be dedicated.
 | `big` | m4pro | `unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M` | 65536 | 15 min | ~20 GB weights + KV |
 | `qwen36` | m4pro | `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF`, exact `Qwen_Qwen3.6-35B-A3B-Q6_K.gguf` | 32768 | 15 min | ~31 GB weights + KV |
 | `gemma4` | m4pro | `bartowski/google_gemma-4-31B-it-GGUF`, exact `google_gemma-4-31B-it-Q5_K_M.gguf` | 32768 | 15 min | ~22.6 GB weights + KV |
-| `qwen4` | m4pro | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` (two shards) | 65536 | 15 min | ~36.2 GB download; ~24.7 GB weights excluding SSD-backed engram, plus KV/runtime |
+| `qwen4` | m4pro | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` (two shards) | 131072 | 15 min | ~36.2 GB download; ~24.7 GB weights excluding SSD-backed engram, plus KV/runtime |
 | `small` | mini-thunder (m2pro 16 GB) | `unsloth/Qwen3-8B-GGUF:Q4_K_M` | 32768 | 10 min | ~5 GB + ~2.5 GB KV |
 | `auto` | router | `big`, then `small` | — | — | — |
 
@@ -122,7 +122,7 @@ Q5_K_M, text-only, 32k context and one slot. It swaps with the Qwen models
 rather than keeping them resident together. See
 [deployment and testing](OPERATIONS.md#trying-gemma-4-31b-q5_k_m-on-the-m4-pro).
 
-`qwen4` is an opt-in Qwen4-35B-A3B alternative, text-only with 64k context
+`qwen4` is an opt-in Qwen4-35B-A3B alternative, text-only with 128k context
 and one slot. It requires a recent Qwen4-capable llama.cpp and keeps the
 large n-gram embedding table SSD-backed rather than uploading it to Metal.
 See [prerequisites and testing](OPERATIONS.md#trying-qwen4-on-the-m4-pro).
@@ -176,7 +176,7 @@ Unlike the design notes here, the setup steps are host-specific: see
 Tested locally before publishing (llama-swap v269, LiteLLM 1.106.6):
 
 - Both llama-swap configs parse and serve `/health`, `/v1/models` (correct model
-  id, alias, 32k/64k context, tool-calling capability) and `/running`.
+  id, alias, 32k/64k/128k context, tool-calling capability) and `/running`.
 - LiteLLM loads the router config and lists `big`, `small`, `auto`.
 - **Failover works:** with `order: 1` pointed at a dead port and `order: 2` at a
   stub server, a request to `auto` was served by the stub — the dead host did

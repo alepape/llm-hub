@@ -106,7 +106,7 @@
             ]
           },
           "limit": {
-            "context": 65536,
+            "context": 131072,
             "output": 8192
           }
         }
@@ -184,7 +184,7 @@
             ]
           },
           "limit": {
-            "context": 65536,
+            "context": 131072,
             "output": 8192
           }
         }
